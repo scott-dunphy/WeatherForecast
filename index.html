@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A transparent NOAA-informed monthly climate outlook by U.S. ZIP code.">
+  <title>Climate Lens — Monthly Outlook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Climate Lens home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Climate Lens</span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="#forecast">Forecast</a>
+      <a href="#method">Method</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <span class="noaa-chip"><span></span> NOAA-informed</span>
+  </header>
+
+  <main>
+    <section class="hero" id="forecast">
+      <div class="eyebrow"><span></span> LONG-RANGE CLIMATE OUTLOOK</div>
+      <h1>See the seasons<br><em>before they arrive.</em></h1>
+      <p class="hero-copy">A monthly temperature and precipitation outlook built from NOAA climate normals and Climate Prediction Center guidance.</p>
+
+      <form class="search-card" id="forecast-form">
+        <label for="zip-input">U.S. ZIP code</label>
+        <div class="search-row">
+          <div class="zip-wrap">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Zm0-9.2A2.8 2.8 0 1 1 12 6a2.8 2.8 0 0 1 0 5.8Z"/></svg>
+            <input id="zip-input" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" value="10001" aria-describedby="zip-help" required>
+          </div>
+          <label class="select-wrap">
+            <span class="sr-only">Forecast length</span>
+            <select id="horizon-input" name="horizon">
+              <option value="12">12 months</option>
+              <option value="18">18 months</option>
+              <option value="24" selected>24 months</option>
+            </select>
+          </label>
+          <button type="submit" id="submit-button">
+            <span>Build outlook</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <p id="zip-help">Enter any 5-digit ZIP in the United States.</p>
+      </form>
+
+      <div class="hero-orbit orbit-one"></div>
+      <div class="hero-orbit orbit-two"></div>
+      <div class="sun-glow"></div>
+    </section>
+
+    <section class="dashboard" id="dashboard" aria-live="polite">
+      <div class="dashboard-top">
+        <div>
+          <div class="location-line"><span id="location-name">New York, NY</span><span class="dot">•</span><span id="location-coords">40.75°N, 73.99°W</span></div>
+          <h2>Your monthly outlook</h2>
+          <p id="forecast-period">August 2026 – July 2028</p>
+        </div>
+        <div class="data-status" id="data-status"><span></span> Loading NOAA data…</div>
+      </div>
+
+      <div class="summary-grid">
+        <article class="summary-card warm">
+          <div class="summary-icon sun-icon"><i></i></div>
+          <div><span>Temperature signal</span><strong id="temp-signal">Near normal</strong><small id="temp-detail">Loading outlook…</small></div>
+        </article>
+        <article class="summary-card rain">
+          <div class="summary-icon rain-icon"><i></i><i></i><i></i></div>
+          <div><span>Precipitation signal</span><strong id="precip-signal">Near normal</strong><small id="precip-detail">Loading outlook…</small></div>
+        </article>
+        <article class="summary-card confidence">
+          <div class="summary-icon rings-icon"><i></i></div>
+          <div><span>Forecast confidence</span><strong id="confidence-label">Variable</strong><small>Higher near-term, lower at long leads</small></div>
+        </article>
+      </div>
+
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div>
+            <span class="section-kicker">TEMPERATURE</span>
+            <h3>Monthly average</h3>
+          </div>
+          <div class="legend">
+            <span><i class="legend-line"></i> Forecast</span>
+            <span><i class="legend-band"></i> Likely range</span>
+            <span><i class="legend-dash"></i> Normal</span>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="temperature-chart" role="img" aria-label="Monthly temperature forecast chart"></canvas></div>
+      </article>
+
+      <div class="detail-grid">
+        <article class="chart-card compact">
+          <div class="chart-heading">
+            <div><span class="section-kicker blue">PRECIPITATION</span><h3>Monthly total</h3></div>
+            <button class="unit-toggle" id="precip-unit" type="button" aria-label="Toggle precipitation units">in <span>mm</span></button>
+          </div>
+          <div class="canvas-wrap small"><canvas id="precipitation-chart" role="img" aria-label="Monthly precipitation forecast chart"></canvas></div>
+        </article>
+
+        <article class="months-card">
+          <div class="chart-heading">
+            <div><span class="section-kicker green">NEXT 6 MONTHS</span><h3>At a glance</h3></div>
+          </div>
+          <div id="month-list" class="month-list"></div>
+        </article>
+      </div>
+
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div><span class="section-kicker">FULL OUTLOOK</span><h3>Month-by-month values</h3></div>
+          <button type="button" id="download-button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg> Export CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Month</th><th>Avg temp</th><th>Likely range</th><th>Precipitation</th><th>vs. normal</th><th>Confidence</th></tr></thead>
+            <tbody id="forecast-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="method" id="method">
+      <div class="method-copy">
+        <span class="section-kicker pale">HOW IT WORKS</span>
+        <h2>Climate guidance,<br>translated locally.</h2>
+        <p>This is a planning outlook, not a day-by-day weather forecast. It turns broad NOAA climate signals into monthly ZIP-level estimates and shows uncertainty instead of hiding it.</p>
+      </div>
+      <ol class="method-steps">
+        <li><span>01</span><div><strong>Locate</strong><p>Convert the ZIP code to coordinates.</p></div></li>
+        <li><span>02</span><div><strong>Anchor</strong><p>Find nearby NOAA 1991–2020 climate normals.</p></div></li>
+        <li><span>03</span><div><strong>Adjust</strong><p>Apply CPC/CFSv2-style seasonal anomaly guidance.</p></div></li>
+        <li><span>04</span><div><strong>Temper</strong><p>Decay the signal and widen uncertainty with lead time.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="source-section" id="sources">
+      <div><span class="section-kicker">DATA & LIMITATIONS</span><h2>Built to be honest about the horizon.</h2></div>
+      <div class="source-grid">
+        <a href="https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals" target="_blank" rel="noreferrer"><strong>NOAA NCEI</strong><span>1991–2020 U.S. Climate Normals ↗</span></a>
+        <a href="https://www.cpc.ncep.noaa.gov/products/CFSv2/" target="_blank" rel="noreferrer"><strong>NOAA CFSv2</strong><span>Coupled seasonal model guidance ↗</span></a>
+        <a href="https://www.cpc.ncep.noaa.gov/products/predictions/long_range/" target="_blank" rel="noreferrer"><strong>NOAA CPC</strong><span>Official monthly & seasonal outlooks ↗</span></a>
+      </div>
+      <p class="disclaimer">Experimental planning tool. Long-range climate models estimate monthly or seasonal tendencies over broad areas; they cannot predict specific storms or exact conditions at a ZIP code. Beyond NOAA’s useful model lead, the outlook deliberately fades toward the local climate normal. Do not use for safety-critical decisions.</p>
+    </section>
+  </main>
+
+  <footer><span>Climate Lens</span><p>Open-source climate planning interface.</p><a href="#forecast">Back to top ↑</a></footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.DS_Store
+.idea/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Generated workbooks are local artifacts except for the intentional sample.
+outputs/*.xlsx
+!outputs/sample_zip_climate_forecast.xlsx
+~$*.xlsx
